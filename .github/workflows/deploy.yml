@@ -1,0 +1,56 @@
+name: Deploy to production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy over SSH
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload source to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          port: ${{ secrets.PROD_SSH_PORT }}
+          key: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+          source: "."
+          target: ${{ secrets.PROD_APP_DIR }}
+          rm: false
+          overwrite: true
+          strip_components: 0
+          exclude: |
+            .git
+            .github
+            .env
+            .env.*
+            __pycache__
+            .pytest_cache
+            .mypy_cache
+            .ruff_cache
+
+      - name: Deploy containers
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          port: ${{ secrets.PROD_SSH_PORT }}
+          key: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+          script_stop: true
+          script: |
+            export APP_DIR="${{ secrets.PROD_APP_DIR }}"
+            chmod +x "$APP_DIR/deploy/remote-deploy.sh"
+            "$APP_DIR/deploy/remote-deploy.sh"

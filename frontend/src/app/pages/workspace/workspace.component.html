@@ -1,0 +1,115 @@
+<main class="workspace-shell">
+  <aside class="sidebar">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1>{{ auth.user()?.full_name || 'Office Agent' }}</h1>
+      <p class="muted">{{ auth.user()?.email }}</p>
+    </div>
+
+    <nav aria-label="Glowna nawigacja">
+      <a aria-current="page">Dashboard</a>
+      <a href="/docs" target="_blank" rel="noreferrer">OpenAPI</a>
+      <a href="/metrics" target="_blank" rel="noreferrer">Metrics</a>
+    </nav>
+
+    <button class="secondary" type="button" (click)="signOut()">Wyloguj</button>
+  </aside>
+
+  <section class="workspace-main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">AI Office Mail Agent</p>
+        <h2>Operacje pocztowe</h2>
+      </div>
+      <div class="toolbar">
+        <button class="secondary" type="button" (click)="refresh()">Odswiez</button>
+        <button type="button" (click)="addDemoEmail()">Dodaj mail demo</button>
+      </div>
+    </header>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <section class="stats-grid" aria-label="Statystyki workspace">
+      <article class="stat"><span>Maile</span><strong>{{ stats()?.emails ?? 0 }}</strong></article>
+      <article class="stat"><span>Faktury</span><strong>{{ stats()?.invoices ?? 0 }}</strong></article>
+      <article class="stat"><span>Spotkania</span><strong>{{ stats()?.meetings ?? 0 }}</strong></article>
+      <article class="stat"><span>Zadania</span><strong>{{ stats()?.tasks ?? 0 }}</strong></article>
+      <article class="stat"><span>Kontakty</span><strong>{{ stats()?.contacts ?? 0 }}</strong></article>
+      <article class="stat"><span>Nieprzeczytane</span><strong>{{ stats()?.unread_emails ?? 0 }}</strong></article>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel panel-large">
+        <div class="panel-header">
+          <h3>Inbox intelligence</h3>
+          <span>{{ emails().length }} wiadomosci</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Temat</th>
+                <th>Nadawca</th>
+                <th>Kategoria</th>
+                <th>Pewnosc</th>
+                <th>Data</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (email of emails(); track email.id) {
+                <tr>
+                  <td>{{ email.subject || '(bez tematu)' }}</td>
+                  <td>{{ email.sender || '(nieznany)' }}</td>
+                  <td><span class="badge">{{ email.category }}</span></td>
+                  <td>{{ email.classification_confidence * 100 | number: '1.0-0' }}%</td>
+                  <td>{{ email.created_at | date: 'short' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="empty">Brak maili.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Human review</h3>
+            <span>{{ actions().length }}</span>
+          </div>
+          <div class="action-list">
+            @for (action of actions(); track action.id) {
+              <article class="action-item">
+                <strong>{{ action.action_type }}</strong>
+                <span>{{ action.status }}</span>
+                <p>{{ action.reason }}</p>
+              </article>
+            } @empty {
+              <p class="empty">Brak akcji do akceptacji.</p>
+            }
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Kategorie</h3>
+          </div>
+          <div class="category-list">
+            @for (category of categories(); track category.category) {
+              <div class="category-row">
+                <span>{{ category.category }}</span>
+                <strong>{{ category.count }}</strong>
+              </div>
+            } @empty {
+              <p class="empty">Brak danych.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>

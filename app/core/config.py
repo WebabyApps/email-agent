@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     otel_exporter_otlp_endpoint: str | None = None
 
     cookie_name: str = "mail_agent_session"
+    frontend_origins: str = "http://localhost:4200,http://127.0.0.1:4200"
 
     @field_validator(
         "azure_openai_endpoint",
@@ -58,6 +59,10 @@ class Settings(BaseSettings):
     @classmethod
     def empty_string_to_none(cls, value: object) -> object:
         return None if value == "" else value
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.frontend_origins.split(",") if origin.strip()]
 
 
 @lru_cache(maxsize=1)

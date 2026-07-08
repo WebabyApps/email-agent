@@ -1,0 +1,40 @@
+<main class="auth-shell">
+  <section class="auth-panel">
+    <div>
+      <p class="eyebrow">AI Office Mail Agent</p>
+      <h1>Rejestracja</h1>
+    </div>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Imie i nazwisko
+        <input type="text" formControlName="full_name" autocomplete="name">
+      </label>
+
+      <label>
+        Organizacja
+        <input type="text" formControlName="organization_name" autocomplete="organization">
+      </label>
+
+      <label>
+        Email
+        <input type="email" formControlName="email" autocomplete="email">
+      </label>
+
+      <label>
+        Haslo
+        <input type="password" formControlName="password" autocomplete="new-password">
+      </label>
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Tworzenie...' : 'Utworz workspace' }}
+      </button>
+    </form>
+
+    <p class="muted">Masz konto? <a routerLink="/login">Zaloguj sie</a></p>
+  </section>
+</main>

@@ -56,3 +56,9 @@ Thumbs.db
 uploads/
 storage/
 exports/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.cache/
