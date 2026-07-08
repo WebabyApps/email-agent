@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% set title = "Workspace" %}
+{% block body %}
+<main class="workspace-shell">
+  <aside class="sidebar">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1>{{ current.organization.name }}</h1>
+    </div>
+    <nav>
+      <a href="/workspace" aria-current="page">Dashboard</a>
+      <a href="/docs">OpenAPI</a>
+      <a href="/mail-accounts">Mail accounts</a>
+    </nav>
+    <form method="post" action="/logout">
+      <button class="secondary" type="submit">Sign out</button>
+    </form>
+  </aside>
+
+  <section class="workspace-main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Signed in as</p>
+        <strong>{{ current.user.full_name }}</strong>
+      </div>
+      <form method="post" action="/workspace/demo-email">
+        <button type="submit">Add demo email</button>
+      </form>
+    </header>
+
+    <section class="stats-grid" aria-label="Workspace statistics">
+      <article class="stat"><span>Emails</span><strong>{{ stats.emails }}</strong></article>
+      <article class="stat"><span>Invoices</span><strong>{{ stats.invoices }}</strong></article>
+      <article class="stat"><span>Meetings</span><strong>{{ stats.meetings }}</strong></article>
+      <article class="stat"><span>Tasks</span><strong>{{ stats.tasks }}</strong></article>
+      <article class="stat"><span>Contacts</span><strong>{{ stats.contacts }}</strong></article>
+      <article class="stat"><span>Unread</span><strong>{{ stats.unread_emails }}</strong></article>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel panel-large">
+        <div class="panel-header">
+          <h2>Inbox intelligence</h2>
+          <a href="/emails">JSON</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Sender</th>
+                <th>Category</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for email in emails %}
+                <tr>
+                  <td><a href="/emails/{{ email.id }}">{{ email.subject or "(no subject)" }}</a></td>
+                  <td>{{ email.sender or "(unknown)" }}</td>
+                  <td><span class="badge">{{ email.category }}</span></td>
+                  <td>{{ "%.0f"|format(email.classification_confidence * 100) }}%</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="empty">No emails yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Human review</h2>
+          <a href="/actions">JSON</a>
+        </div>
+        <div class="action-list">
+          {% for action in actions %}
+            <article class="action-item">
+              <strong>{{ action.action_type }}</strong>
+              <span>{{ action.status }}</span>
+              <p>{{ action.reason }}</p>
+            </article>
+          {% else %}
+            <p class="empty">No pending actions.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}
